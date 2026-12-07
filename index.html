@@ -908,7 +908,7 @@ var Fr={},Gr={};var Wr,Hr=function(){function t(t,e,n){var i=this;this._sleepAft
     return { type: 'unknown', head: hex(d, 8) };
   }
 
-  var FIRMWARE_TARGET = '3.24.30';
+  var FIRMWARE_TARGET = '3.53.30';
 
   var SET_SECTIONS = {
     16: { cmd: CMD.SET_VOLUME_LEFT_1,    fields: ['volumeLeft', 'volumeRight'] },
@@ -1085,14 +1085,14 @@ var Fr={},Gr={};var Wr,Hr=function(){function t(t,e,n){var i=this;this._sleepAft
       for (var i = 0; i < vals.length; i++) d[5 + i] = vals[i];
       return d;
     }
-    var pFpga = parseReadResponse(readPayload(240, [3, 24, 0x30]));
+    var pFpga = parseReadResponse(readPayload(240, [3, 53, 0x30]));
     var pVol = parseReadResponse(readPayload(16, [50, 50]));
     var pFilter = parseReadResponse(readPayload(32, [0, 8, 0]));
     var pSpdif = parseReadResponse(readPayload(48, [0, 10, 0]));
     var pScreen = parseReadResponse(readPayload(64, [0, 45, 1, 1, 1]));
     var pUac = parseReadResponse(readPayload(80, [1, 1, 0, 1, 7]));
-    ck('解析官网 6 类响应（固件 3.24.30 / 音量 / 滤波 / SPDIF / 屏幕 / UAC）',
-       pFpga.fpgaVersion === '3.24.30' && pVol.volumeLeft === 50 && pVol.volumeRight === 50 &&
+    ck('解析官网 6 类响应（固件 3.53.30 / 音量 / 滤波 / SPDIF / 屏幕 / UAC）',
+       pFpga.fpgaVersion === '3.53.30' && pVol.volumeLeft === 50 && pVol.volumeRight === 50 &&
        pFilter.filter === 0 && pFilter.eqIndex === 8 && pFilter.dreStatus === 0 &&
        pSpdif.balance === 10 && pScreen.opVoltage === 45 &&
        pUac.uacVersion === 1 && pUac.ampMode === 1 && pUac.micMode === 0,
@@ -1194,10 +1194,10 @@ var Fr={},Gr={};var Wr,Hr=function(){function t(t,e,n){var i=this;this._sleepAft
                 noW(makeReport([MAGIC, 1, 7, 7, 17, 32])) &&
                 SET_RIDS.every(function (rid) { return noR(sectionReport(rid, {}, wSnap)); });
        })(), 'dual guard');
-    ck('固件门禁：只有 3.24.30 放行写入',
-       isSupportedFirmware('3.24.30') && !isSupportedFirmware('2.59.31') &&
+    ck('固件门禁：只有 3.53.30 放行写入',
+       isSupportedFirmware('3.53.30') && !isSupportedFirmware('2.59.31') &&
        !isSupportedFirmware('3.0.0') && !isSupportedFirmware('') && !isSupportedFirmware(null),
-       ['3.24.30', '2.59.31', null].map(isSupportedFirmware));
+       ['3.53.30', '2.59.31', null].map(isSupportedFirmware));
 
     var good = { totalGain: -5, filterSettings: [{ filterType: 2, frequency: 1000, gain: 3, factor: 1 }] };
     ck('合法预设通过校验', validatePreset(good).valid, validatePreset(good));
@@ -1768,7 +1768,7 @@ var Fr={},Gr={};var Wr,Hr=function(){function t(t,e,n){var i=this;this._sleepAft
           var d = new Uint8Array(63);
           d[0] = 128; d[1] = 63; d[2] = 8; d[3] = 0; d[4] = payload[4];
           switch (payload[4]) {
-            case 240: d[5] = 3; d[6] = 24; d[7] = 0x30; break;
+            case 240: d[5] = 3; d[6] = 53; d[7] = 0x30; break;
             case 16:  d[5] = 50; d[6] = 50; break;
             case 32:  d[5] = 0; d[6] = 8; d[7] = 0; break;
             case 48:  d[5] = 0; d[6] = 10; d[7] = 0; break;
@@ -1794,8 +1794,8 @@ var Fr={},Gr={};var Wr,Hr=function(){function t(t,e,n){var i=this;this._sleepAft
            return r.reportId === 0x4B && r.bytes.length === 63 && r.bytes[0] === 0x80;
          }) && roDev.sent.every(function (r) { return r.bytes[0] !== 1; }),
          roDev.sent.map(function (r) { return DP.hex(r.bytes, 6); }));
-      ck('读回状态解析正确（固件 3.24.30 / 音量 50 / 平衡 10 / UAC 枚举 1 = UAC2 HiFi）',
-         rr.state.fpgaVersion === '3.24.30' && rr.state.volumeLeft === 50 &&
+      ck('读回状态解析正确（固件 3.53.30 / 音量 50 / 平衡 10 / UAC 枚举 1 = UAC2 HiFi）',
+         rr.state.fpgaVersion === '3.53.30' && rr.state.volumeLeft === 50 &&
          rr.state.filter === 0 && rr.state.eqIndex === 8 && rr.state.balance === 10 &&
          rr.state.opVoltage === 45 && rr.state.uacVersion === 1 &&
          DP.uacVersionLabel(rr.state.uacVersion) === 'UAC2 HiFi',
@@ -2097,7 +2097,7 @@ var Fr={},Gr={};var Wr,Hr=function(){function t(t,e,n){var i=this;this._sleepAft
     "ws.authWrite":"授权写入",
     "ws.knownRisk":"已知风险",
     "ws.riskBody":"：当前固件",
-    "ws.riskBody2":"与开发版本 3.24.30 不同。本控制台的写入报文只按 3.24.30 的官网前端逐条核对过，其它固件可能改变了写入途径，存在写坏设备设置的风险。授权只对",
+    "ws.riskBody2":"与开发版本 3.53.30 不同。本控制台的写入报文只按 3.53.30 的官网前端逐条核对过，其它固件可能改变了写入途径，存在写坏设备设置的风险。授权只对",
     "ws.riskBody3":"当前这个固件版本",
     "ws.riskBody4":"生效：",
     "ws.riskBody5":"与当前固件不一致时会自动撤销授权，需要重新授权。",
@@ -2826,7 +2826,7 @@ var Fr={},Gr={};var Wr,Hr=function(){function t(t,e,n){var i=this;this._sleepAft
     "ws.authWrite":"Authorize writing",
     "ws.knownRisk":"Known risk",
     "ws.riskBody":": current firmware",
-    "ws.riskBody2":"differs from the development version 3.24.30. The write packets in this console were verified against the official front end of 3.24.30 only; other firmware may have changed the write path, which risks corrupting device settings. Authorization applies only to",
+    "ws.riskBody2":"differs from the development version 3.53.30. The write packets in this console were verified against the official front end of 3.53.30 only; other firmware may have changed the write path, which risks corrupting device settings. Authorization applies only to",
     "ws.riskBody3":"this exact firmware version",
     "ws.riskBody4":"apply:",
     "ws.riskBody5":"if the firmware no longer matches, the authorization is revoked automatically and must be granted again.",
@@ -3555,7 +3555,7 @@ var Fr={},Gr={};var Wr,Hr=function(){function t(t,e,n){var i=this;this._sleepAft
     "ws.authWrite":"書き込みを承認",
     "ws.knownRisk":"既知のリスク",
     "ws.riskBody":"：現在のファームウェア",
-    "ws.riskBody2":"は開発版 3.24.30 と異なります。本コンソールの書き込みパケットは 3.24.30 の公式フロントエンドでのみ照合済みです。他のファームウェアでは書き込み経路が変わっている可能性があり、設定が壊れる恐れがあります。承認は",
+    "ws.riskBody2":"は開発版 3.53.30 と異なります。本コンソールの書き込みパケットは 3.53.30 の公式フロントエンドでのみ照合済みです。他のファームウェアでは書き込み経路が変わっている可能性があり、設定が壊れる恐れがあります。承認は",
     "ws.riskBody3":"このファームウェア版",
     "ws.riskBody4":"にのみ有効です：",
     "ws.riskBody5":"ファームウェアが一致しなくなると承認は自動的に取り消され、再承認が必要です。",
@@ -4262,7 +4262,7 @@ var Fr={},Gr={};var Wr,Hr=function(){function t(t,e,n){var i=this;this._sleepAft
     "授权写入":"ws.authWrite",
     "已知风险":"ws.knownRisk",
     "：当前固件":"ws.riskBody",
-    "与开发版本 3.24.30 不同。本控制台的写入报文只按 3.24.30 的官网前端逐条核对过，其它固件可能改变了写入途径，存在写坏设备设置的风险。授权只对":"ws.riskBody2",
+    "与开发版本 3.53.30 不同。本控制台的写入报文只按 3.53.30 的官网前端逐条核对过，其它固件可能改变了写入途径，存在写坏设备设置的风险。授权只对":"ws.riskBody2",
     "当前这个固件版本":"ws.riskBody3",
     "生效：":"ws.riskBody4",
     "与当前固件不一致时会自动撤销授权，需要重新授权。":"ws.riskBody5",
@@ -6273,7 +6273,7 @@ try{
     <h3>写入设置</h3>
     <div class="wset-rows">
       <div class="wset-row"><span>当前固件版本号</span><b class="unread" id="wsetFw">—</b></div>
-      <div class="wset-row"><span>当前控制台开发版本号</span><b id="wsetDevFw">3.24.30</b></div>
+      <div class="wset-row"><span>当前控制台开发版本号</span><b id="wsetDevFw">3.53.30</b></div>
       <div class="wset-row"><span>上次授权的固件版本号</span><b class="unread" id="wsetAuthFw">—</b></div>
       <div class="wset-row"><span>授权写入</span>
         <button class="wset-switch" id="wsetAuthToggle" type="button" aria-pressed="false"
@@ -6302,7 +6302,7 @@ try{
       </div>
     </div>
     <div class="wset-risk" id="wsetRisk">
-      <b>已知风险</b>：当前固件 <b id="wsetRiskFw">—</b> 与开发版本 3.24.30 不同。本控制台的写入报文只按 3.24.30 的官网前端逐条核对过，其它固件可能改变了写入途径，存在写坏设备设置的风险。授权只对<b>当前这个固件版本</b>生效：<b>上次授权的固件版本号</b>与当前固件不一致时会自动撤销授权，需要重新授权。
+      <b>已知风险</b>：当前固件 <b id="wsetRiskFw">—</b> 与开发版本 3.53.30 不同。本控制台的写入报文只按 3.53.30 的官网前端逐条核对过，其它固件可能改变了写入途径，存在写坏设备设置的风险。授权只对<b>当前这个固件版本</b>生效：<b>上次授权的固件版本号</b>与当前固件不一致时会自动撤销授权，需要重新授权。
       <div class="wset-confirm" id="wsetConfirm">
         <div class="wset-confirm-txt">确认已知风险并授权写入当前固件 <b id="wsetConfirmFw">—</b>？</div>
         <button class="btn danger" id="wsetAuthConfirm" type="button">我已知风险，授权写入</button>
@@ -8499,7 +8499,7 @@ S.eqDevicePreset=null;
 let UI_LANG_SRC=null;
 S.volComp=0;
 const SELFTEST_READOUT={
-  fpgaVersion:'3.24.30',uacVersion:1,
+  fpgaVersion:'3.53.30',uacVersion:1,
   volumeLeft:50,volumeRight:50,
   filter:0,eqIndex:0,dreStatus:0,
   spdifMode:0,balance:10,gain:0,
@@ -11863,7 +11863,7 @@ function runSelfTest(){
     ck('读数即界面状态：固件/UAC/亮度/耳放电压全部由读数填充',
        S.devRead===true && S.dev.volume===50 && S.dev.opVoltage===4.5 &&
        S.dev.balance===10 && S.dev.brightness===8 && S.digitalFilter===0 &&
-       $('devFw').textContent==='3.24.30' && $('devUac').textContent==='UAC2 HiFi' &&
+       $('devFw').textContent==='3.53.30' && $('devUac').textContent==='UAC2 HiFi' &&
        $('devVolVal').textContent==='50' && $('devOpVal').textContent==='4.5 V' &&
        $('devBalVal').textContent==='0-0' && $('devBrightVal').textContent==='8' &&
        getComputedStyle($('devReadHint')).display==='none',
@@ -13517,8 +13517,8 @@ function runSelfTest(){
        $('tabDevice').getAttribute('aria-selected')==='true' &&
        getComputedStyle(document.querySelector('header>.toolbar')).display==='none',
        $('pageDevice').hidden);
-    ck('固件版本对齐官网截图：3.24.30 / UAC2 HiFi',
-       $('devFw').textContent==='3.24.30' && $('devUac').textContent==='UAC2 HiFi',
+    ck('固件版本对齐官网截图：3.53.30 / UAC2 HiFi',
+       $('devFw').textContent==='3.53.30' && $('devUac').textContent==='UAC2 HiFi',
        [$('devFw').textContent,$('devUac').textContent]);
     ck('UAC 按官网枚举翻译：0→UAC1 / 1→UAC2 HiFi / 2→UAC2 7.1，读数 1 显示为 UAC2 HiFi',
        uacLabel(0)==='UAC1' && uacLabel(1)==='UAC2 HiFi' && uacLabel(2)==='UAC2 7.1' &&
@@ -13587,7 +13587,7 @@ function runSelfTest(){
        $('devSkin').textContent.includes('17 × 55 mm') &&
        $('devSkin').textContent.includes('7 × 7 mm') &&
        !!$('skinStage') && !!$('skinDevBack') && !!$('skinGoldSlot') &&
-       $('devFw').textContent==='3.24.30' && $('devUac').textContent==='UAC2 HiFi',
+       $('devFw').textContent==='3.53.30' && $('devUac').textContent==='UAC2 HiFi',
        $('devInfo').textContent.replace(/\s+/g,' ').trim().slice(0,90));
     const counts={devFilters:5,devGain:3,devDre:3,devAmp:2,devColors:7,
                   devThemeMode:2,devTimeout:4,devRotation:2,devLanguage:3,devEqPresets:11};
@@ -14007,7 +14007,7 @@ function runSelfTest(){
        $('writeSettings').querySelector('.wset-label').textContent.trim()==='写入设置' &&
        !$('fwWarn').classList.contains('on') && $('fwWarn').getAttribute('role')==='alert',
        [$('writeLampText').textContent,$('fwWarn').className]);
-    ck('写入设置 7 项齐全：三个版本号 + 授权开关 + 三个本地文件夹；开发版本号 = 开发时固件 3.24.30',
+    ck('写入设置 7 项齐全：三个版本号 + 授权开关 + 三个本地文件夹；开发版本号 = 开发时固件 3.53.30',
        $('wsetDevFw').textContent===DeviceProtocol.FIRMWARE_TARGET &&
        $('wsetFw').textContent==='—' && $('wsetAuthFw').textContent==='—' &&
        !!$('wsetAuthToggle') && $('wsetAuthToggle').disabled===true &&
@@ -14086,7 +14086,7 @@ function runSelfTest(){
          const k={b:roBridge,r:S.devRead,f:S.fwVersion,a:S.authFw,d:DW.device};
          const snap=sampleDeviceState(SELFTEST_READOUT);
          roBridge={};S.devRead=true;DW.device=snap;
-         S.fwVersion='3.24.30';S.authFw=null;
+         S.fwVersion='3.53.30';S.authFw=null;
          const a1=writeAuthorized(),g1=writeGate();
          S.fwVersion='2.60.10';const a2=writeAuthorized(),g2=writeGate();
          S.authFw='2.59.31';const a3=writeAuthorized();
@@ -14142,15 +14142,15 @@ function runSelfTest(){
                   fwText:$('devFw').textContent,h:EQW.hash,slot:EQW.slot,
                   badge:$('connBadge').textContent,badgeCls:$('connBadge').className,
                   hint:$('devReadHint').textContent,hintCls:$('devReadHint').className};
-         roBridge={};S.devRead=true;S.fwVersion='3.24.30';
+         roBridge={};S.devRead=true;S.fwVersion='3.53.30';
          DW.device=sampleDeviceState(SELFTEST_READOUT);
-         $('devFw').textContent='3.24.30';EQW.hash='x';EQW.slot=1;
+         $('devFw').textContent='3.53.30';EQW.hash='x';EQW.slot=1;
          syncWriteUi();
          const before=$('writeLampText').textContent;
          disconnectDevice(false);
          const ok=S.fwVersion===null && DW.device===null && EQW.hash===null &&
            $('writeLampText').textContent==='未连接' && $('wsetFw').textContent==='—' &&
-           !$('fwWarn').classList.contains('on') && $('devFw').textContent==='3.24.30';
+           !$('fwWarn').classList.contains('on') && $('devFw').textContent==='3.53.30';
          roBridge=k.b;S.devRead=k.r;S.fwVersion=k.f;S.authFw=k.a;DW.device=k.d;
          EQW.hash=k.h;EQW.slot=k.slot;$('devFw').textContent=k.fwText;
          $('connBadge').textContent=k.badge;$('connBadge').className=k.badgeCls;
@@ -14250,7 +14250,7 @@ function runSelfTest(){
          $('cacheCancel').click();
          const cancelled=!mask.classList.contains('on') && goCalls===0;
          $('cacheGo').onclick=origGo;
-         const m=new Map([['dc04u.ui.theme.v1','dark'],['dc04u.write.authFw.v1','3.24.30'],
+         const m=new Map([['dc04u.ui.theme.v1','dark'],['dc04u.write.authFw.v1','3.53.30'],
            ['dc04u.skin.v1','{}'],['dc04u.eqSlotNames.v1','{}'],
            ['dc04u.future.key','x'],['other.app.pref','keep']]);
          const fake={get length(){return m.size;},key(i){return [...m.keys()][i];},
@@ -14334,11 +14334,11 @@ function runSelfTest(){
            labels==='中文/用中文显示|English/Display in English|日本語/日本語で表示';
        })(),
        [...document.querySelectorAll('#langAskActions button')].map(b=>b.textContent.trim()));
-    ck('开发版本号同步 V3.24 真机固件：3.24.30 免授权；UAC 三档用官方完整叫法',
-       DEV_FW==='3.24.30' && DeviceProtocol.FIRMWARE_TARGET==='3.24.30' &&
-       DeviceProtocol.isSupportedFirmware('3.24.30') &&
+    ck('开发版本号同步 V3.53 真机固件：3.53.30 免授权；UAC 三档用官方完整叫法',
+       DEV_FW==='3.53.30' && DeviceProtocol.FIRMWARE_TARGET==='3.53.30' &&
+       DeviceProtocol.isSupportedFirmware('3.53.30') &&
        !DeviceProtocol.isSupportedFirmware('2.59.30') &&
-       $('wsetDevFw').textContent==='3.24.30' &&
+       $('wsetDevFw').textContent==='3.53.30' &&
        uacLabel(0)==='UAC1' && uacLabel(1)==='UAC2 HiFi' && uacLabel(2)==='UAC2 7.1' &&
        !$('pageDevice').textContent.includes('UAC 1.0') &&
        !$('pageDevice').textContent.includes('UAC 2.0'),
