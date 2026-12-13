@@ -1,5 +1,7 @@
 # DC04U 控制台
 
+[中文](README.md) · [English](README.en.md) · [日本語](README.ja.md)
+
 iBasso DC04U 便携解码耳放的网页控制台。**单文件、纯前端**，通过 WebHID 直接与设备通信，
 没有后端、不联网、不上传任何数据。
 
